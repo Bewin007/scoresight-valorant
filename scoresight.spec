@@ -67,6 +67,13 @@ DATA_GLOBS = [
     ("icons/*.svg", "icons"),
     ("icons/*.ico", "icons"),
     ("tesseract/tessdata/*.traineddata", "tesseract/tessdata"),
+    # the Valorant HUD's icons (src/valorant.py)
+    ("valorant/*.png", "valorant"),
+    ("valorant/agents/*.png", "valorant/agents"),
+    ("valorant/weapons/*.png", "valorant/weapons"),
+    ("valorant/shields/*.png", "valorant/shields"),
+    ("valorant/header/*.png", "valorant/header"),
+    ("valorant/sides/*.png", "valorant/sides"),
     # the PP-OCR models (not in git: scripts/fetch_models.py downloads them)
     # and their license
     ("ocr_models/ppocr/LICENSE", "ocr_models/ppocr"),

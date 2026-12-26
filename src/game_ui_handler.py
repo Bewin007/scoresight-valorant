@@ -64,6 +64,7 @@ def sport_names() -> dict[str, str]:
         "football": QCoreApplication.translate("Sports", "American football"),
         "volleyball": QCoreApplication.translate("Sports", "Volleyball"),
         "racing": QCoreApplication.translate("Sports", "Racing (laps)"),
+        "valorant": QCoreApplication.translate("Sports", "Valorant"),
     }
 
 

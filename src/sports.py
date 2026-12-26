@@ -314,6 +314,14 @@ RACING = SportProfile(
     clock_counts_down=False,
     overtime=False,
 )
+# the rounds; its other fields are read by valorant.py. The round clock isn't
+# followed: it starts again every round and the spike icon takes its place
+VALORANT = SportProfile(
+    "valorant",
+    "Valorant",
+    (HOME_SCORE, AWAY_SCORE),
+    frozenset({1}),
+)
 
 PROFILES: dict[str, SportProfile] = {
     profile.key: profile
@@ -328,6 +336,7 @@ PROFILES: dict[str, SportProfile] = {
         FOOTBALL,
         VOLLEYBALL,
         RACING,
+        VALORANT,
     )
 }
 

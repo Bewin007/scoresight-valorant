@@ -106,6 +106,7 @@ SELF_TEST_MODULES = (
     "uno_output",
     "uno_ui_handler",
     "update_check",
+    "valorant",
     "version",
     "video_settings",
     "vmix_output",
@@ -122,6 +123,7 @@ SELF_TEST_RESOURCES = (
     # the PP-OCR models' license (the models themselves: see _self_test_ocr)
     ("ocr_models", "ppocr", "LICENSE"),
     ("ocr_models", "ppocr", "NOTICE"),
+    ("valorant", "spike_planted.png"),
     ("translations", f"scoresight_{DEFAULT_LOCALE}.qm"),
     ("icons", "circle-check.svg"),
     ("icons", "circle-x.svg"),

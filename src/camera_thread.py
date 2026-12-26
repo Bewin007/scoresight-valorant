@@ -25,6 +25,7 @@ from tesseract import TextDetector, global_binarization, render_binary_view
 from text_detection_target import TextDetectionTargetWithResult
 from sc_logging import logger
 from frame_stabilizer import FrameStabilizer
+from valorant import SPORT_KEY as VALORANT, ValorantFields
 from ocr_training_data import ocr_training_data_options, snapshot_training_samples
 
 ResultState = TextDetectionTargetWithResult.ResultState
@@ -573,6 +574,11 @@ class TimerThread(QThread):
         subscribe_to_data(
             SETTINGS_FILE, "detection_cadence", self.setUpdateFrameInterval
         )
+        # the Valorant HUD reader (valorant.py), with that sport chosen; it is
+        # made on the OCR thread, which alone uses it
+        self.valorant: ValorantFields | None = None
+        self.setSport(fetch_data(SETTINGS_FILE, "sport", "none"))
+        subscribe_to_data(SETTINGS_FILE, "sport", self.setSport)
         self.preview_frame_interval = PREVIEW_INTERVAL_MS
         self.setSmoothPreview(fetch_data(SETTINGS_FILE, SMOOTH_PREVIEW_SETTING, False))
         subscribe_to_data(SETTINGS_FILE, SMOOTH_PREVIEW_SETTING, self.setSmoothPreview)
@@ -690,6 +696,7 @@ class TimerThread(QThread):
         unsubscribe_from_data(
             SETTINGS_FILE, SMOOTH_PREVIEW_SETTING, self.setSmoothPreview
         )
+        unsubscribe_from_data(SETTINGS_FILE, "sport", self.setSport)
         self.crop.close()
 
     def _create_video_capture(self) -> BaseVideoCapture:
@@ -1069,7 +1076,16 @@ class TimerThread(QThread):
         # One snapshot of the boxes per frame: the GUI thread may add or
         # remove boxes while the OCR runs.
         targets = self._snapshot_targets()
-        if not targets or self.readBeforeBoxesMoved(frame_time):
+        if self.readBeforeBoxesMoved(frame_time):
+            return [], None, None
+        try:
+            extra = self._read_valorant(frame_rgb, frame_time)
+        except Exception as e:
+            # the boxes are still read
+            self._report_processing_error(e)
+            extra = []
+        if not targets:
+            self._publish_results([], [], None, None, frame_time, extra)
             return [], None, None
         gray = to_gray(frame_rgb)
         binary = None
@@ -1085,11 +1101,23 @@ class TimerThread(QThread):
             texts = self.textDetector.detect_multi_text(
                 binary, gray, targets, display=display, color=frame_rgb
             )
-            self._publish_results(targets, texts, display, gray, frame_time)
+            self._publish_results(targets, texts, display, gray, frame_time, extra)
         except Exception as e:
             # the preview is still emitted
             self._report_processing_error(e)
         return targets, gray, display
+
+    def setSport(self, sport):
+        self.valorant_enabled = sport == VALORANT
+
+    def _read_valorant(self, frame, frame_time) -> list:
+        """[(box, its reading)] of the Valorant HUD, with that sport chosen."""
+        if not self.valorant_enabled:
+            self.valorant = None
+            return []
+        if self.valorant is None:
+            self.valorant = ValorantFields()
+        return self.valorant.read(frame, frame_time)
 
     def _snapshot_targets(self):
         if self.detectionTargetsStorage is None:
@@ -1163,8 +1191,11 @@ class TimerThread(QThread):
         target.ocrResultPerCharacterSmoother.clear()
         return "", ResultState.Success
 
-    def _publish_results(self, targets, texts, display, gray, frame_time=None):
-        if len(texts) == 0 or len(targets) != len(texts):
+    def _publish_results(
+        self, targets, texts, display, gray, frame_time=None, extra=()
+    ):
+        """extra: [(box, its reading)] that aren't the user's boxes (Valorant)."""
+        if len(targets) != len(texts) or not (texts or extra):
             return
         if self.readBeforeBoxesMoved(frame_time):
             # the boxes moved with the crop while this frame was read
@@ -1184,6 +1215,13 @@ class TimerThread(QThread):
         samples = None
         if ocr_training_data_options.save_ocr_training_data and display is not None:
             samples = snapshot_training_samples(results)
+
+        names = {target.name for target in targets}
+        for target, result in extra:
+            # a box of the user's with the same name wins
+            if target.name not in names:
+                text, state = self._published_reading(target, result)
+                results.append(TextDetectionTargetWithResult(target, text, state))
 
         if frame_time is not None:
             latency = max(0.0, self._clock() - frame_time)

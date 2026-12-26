@@ -8,6 +8,10 @@ Release tags are the bare version number (for example `0.1.0`).
 
 ## [Unreleased]
 
+### Added
+
+- **Valorant.** With the sport Valorant, the agents, health, weapons, shields, attack and defense sides, the spike's carrier and whether the spike is planted are read from the spectator HUD and sent as extra fields with the boxes. See [Valorant](docs/game.md#valorant).
+
 ### Fixed
 
 - **Detections / s on a 30 fps source.** A detection waited for the whole interval since the last one, so a frame that came a millisecond early was skipped: 15/s on a 30 fps source (a capture card, OBS's virtual camera) gave 10 to 15 readings a second. The detections are now due on a fixed schedule, each read from the frame closest to its time, so 15/s reads every other frame ([#210](https://github.com/royshil/scoresight/discussions/210)).

@@ -36,6 +36,7 @@ In the **Box** tab of the inspector, under **All boxes**, choose the **Sport**. 
 | American football | +1, +2, +3, +6, +7, +8 | 4 quarters (Q1–Q4, then OT) | counts down |
 | Volleyball | +1 (the scores start again each set) | up to 5 sets | none |
 | Racing (laps) | no scores: one lap at a time on the lap board (see [Lap races](#lap-races)) | none | counts up (optional) |
+| Valorant | +1 | none | none (see [Valorant](#valorant)) |
 
 A clock that counts the other way (a youth soccer board counting down, for example) is noticed after a few seconds.
 
@@ -175,3 +176,24 @@ Like the other endpoints, `/game` doesn't change while the outputs are paused.
 ## Settings
 
 The sport is saved as `sport` in the settings file (see [Settings, Files & Command Line](configuration.md)). The game itself isn't saved: a new session starts a new game.
+
+## Valorant
+
+With the sport **Valorant**, ScoreSight also reads what OCR can't from the game's own spectator HUD, and sends it as extra fields with your boxes (the HTTP server, files, vMix and the other outputs). No boxes are needed for them. They aren't in the field table; to show one there, or to send it to an OBS text source, add a template field, for example `{% raw %}{{Spike_State}}{% endraw %}`.
+
+| Field | Value |
+|---|---|
+| `Spike_State` | `PLANTED` while the red spike icon replaces the round timer, `NOT PLANTED` otherwise |
+| `Spike_Carrier` | the top bar slot that carries the spike, for example `L3` |
+| `L1_Agent` ... `L5_Agent`, `R1_Agent` ... `R5_Agent` | the agents in the top bar, left and right |
+| `L1_Health` ... `R5_Health` | their health in percent, an estimate from the bar |
+| `A1_Agent`, `A1_Weapon`, `A1_Shield` ... `B5_Shield` | the Tab scoreboard's rows, upper (A) and lower (B) team, while it is open |
+| `A_Side`, `B_Side` | `ATK` or `DEF`, while the scoreboard is open |
+
+A field that can't be read (a dead player, a closed scoreboard) goes blank after 2 seconds.
+
+- The picture must be the full game picture in 16:9, with the native HUD uncovered and not cropped. 1080p is best.
+- The rows of the scoreboard are sorted by the game: `A1` isn't always the same player, nor the same as `L1`. The agent links them.
+- At halftime the scores change places on some HUDs: a change like that is sent once it has been read steadily for 3 seconds.
+
+The agents and weapons are recognized with the game's icons in the `valorant` folder. For a new agent or weapon, add its icon there: the agent's `displayIcon` (`valorant/agents/<Name>.png`, transparent) or the alpha channel of the weapon's `killStreamIcon` (`valorant/weapons/<Name>.png`, white on black).

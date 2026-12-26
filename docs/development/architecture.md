@@ -147,6 +147,7 @@ Logging goes through `from sc_logging import logger`. It writes to `platformdirs
 | `resizable_rect.py` | Interactive box items (move, resize, halo strokes, per-character sub-boxes) and their fixed-size label pills (`BoxLabel`, placed by `place_label`) |
 | `source_bar.py` | The viewer column's texts (the open source's name, source errors, the 4-corner banner, zoom, rotation), the macOS screen recording check, and `CompactToolRow` (icon-only tool buttons in a narrow window) |
 | `frame_stabilizer.py` | ORB-based frame stabilization |
+| `valorant.py` | The Valorant sport's HUD reader: matches the game's icons (`valorant/`) on the OCR thread; its fields join the boxes' results in `TimerThread._publish_results` |
 | `ndi.py` | NDI discovery and capture (cyndilib) |
 | `screen_capture_source*.py` | Screen/window capture for macOS and Windows (dummy on Linux) |
 | `video_settings.py` | Video Settings dialog (FPS, resolution, FOURCC, backend) |

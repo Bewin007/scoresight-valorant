@@ -4,21 +4,21 @@
 #   macOS:   pip install -r requirements.txt -r requirements-mac.txt
 #   Linux:   pip install -r requirements.txt
 PySide6-Essentials==6.12.1
-numpy==2.5.5
+numpy==2.6.0
 opencv-python-headless==5.1.0.95
 # PyPI has no Windows wheels for tesserocr; Windows gets it from requirements-win.txt.
 tesserocr==2.13.0 ; sys_platform != "win32"
 cyndilib==0.1.4
-fastapi==0.168.1
+fastapi==0.170.4
 uvicorn==0.58.0
 obsws-python==1.8.1
 pillow==13.0.0
-platformdirs==4.15.1
-python-dotenv==1.2.4
+platformdirs==4.16.0
+python-dotenv==1.2.5
 requests==2.34.2
 # The phone camera source (src/phone_camera.py): its HTTPS page's self-signed
 # certificate, and the QR code that opens it.
-cryptography==51.0.0
+cryptography==51.0.1
 segno==1.6.6
 # The PP-OCR engine (src/ppocr_engine.py).
 onnxruntime==1.32.0

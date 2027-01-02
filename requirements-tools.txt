@@ -4,6 +4,6 @@
 # so install these into a SEPARATE virtual environment, not the app's.
 # tkinter ships with the python.org / uv Python builds.
 opencv-python==5.1.0.95
-numpy==2.5.5
+numpy==2.6.0
 pillow==13.0.0
 tqdm==4.70.2
